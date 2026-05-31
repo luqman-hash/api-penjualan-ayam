@@ -4,19 +4,23 @@ const app = express();
 // Wajib ditambahkan agar Express bisa membaca data JSON dari Postman
 app.use(express.json());
 
-// Import file route kategori
+// Import file route dan middleware
 const kategoriRoutes = require('./routes/kategoriRoutes');
 const karyawanRoutes = require('./routes/karyawanRoutes');
 const produkRoutes = require('./routes/produkRoutes');
 const transaksiRoutes = require('./routes/transaksiRoutes');
 const statistikRoutes = require('./routes/statistikRoutes');
+const authRoutes = require('./routes/authRoutes');
+const verifikasiToken = require('./middleware/authMiddleware');
 
 // Daftar route yang akan digunakan 
-app.use('/api/kategori', kategoriRoutes);
-app.use('/api/karyawan', karyawanRoutes);
-app.use('/api/produk', produkRoutes);
-app.use('/api/transaksi', transaksiRoutes);
-app.use('/api/statistik', statistikRoutes);
+app.use('/api/auth', authRoutes);
+
+app.use('/api/kategori', verifikasiToken, kategoriRoutes);
+app.use('/api/karyawan', verifikasiToken, karyawanRoutes);
+app.use('/api/produk', verifikasiToken, produkRoutes);
+app.use('/api/transaksi', verifikasiToken, transaksiRoutes);
+app.use('/api/statistik', verifikasiToken, statistikRoutes);
 
 const PORT = 3000;
 app.listen(PORT, () => {
