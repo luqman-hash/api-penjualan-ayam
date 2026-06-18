@@ -6,6 +6,11 @@ app.use(cors());
 // Wajib ditambahkan agar Express bisa membaca data JSON dari Postman
 app.use(express.json());
 
+// Route root - diperlukan untuk healthcheck Railway/platform deploy
+app.get('/', (req, res) => {
+    res.json({ status: 'success', message: 'D Kriuk API is running' });
+});
+
 // Import file route dan middleware
 const kategoriRoutes = require('./routes/kategoriRoutes');
 const karyawanRoutes = require('./routes/karyawanRoutes');
