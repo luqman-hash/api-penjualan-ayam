@@ -1,6 +1,8 @@
 const express = require('express');
+const cors = require('cors');
 const app = express();
 
+app.use(cors());
 // Wajib ditambahkan agar Express bisa membaca data JSON dari Postman
 app.use(express.json());
 
@@ -22,7 +24,7 @@ app.use('/api/produk', verifikasiToken, produkRoutes);
 app.use('/api/transaksi', verifikasiToken, transaksiRoutes);
 app.use('/api/statistik', verifikasiToken, statistikRoutes);
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server API berjalan di http://localhost:${PORT}`);
+    console.log(`Server berhasil berjalan di port ${PORT}`);
 });

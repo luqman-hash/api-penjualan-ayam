@@ -26,6 +26,22 @@ const createTransaksi = async (id_karyawan, total_bayar, items) => {
 
         // 2. Loop insert ke detail_transaksi (Anak) & Kurangi Stok Produk
         for (let item of items) {
+            // Cek stok produk terlebih dahulu
+            const [produkRows] = await connection.query(
+                'SELECT stok, nama_produk FROM produk WHERE id_produk = ?',
+                [item.id_produk]
+            );
+
+            if (produkRows.length === 0) {
+                throw new Error(`Produk dengan ID ${item.id_produk} tidak ditemukan`);
+            }
+
+            const produk = produkRows[0];
+            if (produk.stok < item.jumlah_beli) {
+                throw new Error(`Stok produk ${produk.nama_produk} tidak mencukupi. Tersedia: ${produk.stok}, diminta: ${item.jumlah_beli}`);
+            }
+
+            // Insert detail transaksi
             await connection.query(
                 'INSERT INTO detail_transaksi (id_transaksi, id_produk, jumlah_beli, subtotal) VALUES (?, ?, ?, ?)',
                 [idTransaksiBaru, item.id_produk, item.jumlah_beli, item.subtotal]
